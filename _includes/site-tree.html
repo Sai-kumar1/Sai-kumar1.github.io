@@ -1,0 +1,61 @@
+{%- comment -%}
+  Site tree: each section (Blog, Projects) with its items nested under it.
+  Used twice: the fixed left column on post/project pages (desktop) and the
+  menu drawer (phones). `id` keeps the two copies' element ids apart.
+    {% include site-tree.html id="side" %}
+  The section you are in starts open; elsewhere Blog starts open.
+{%- endcomment -%}
+{%- assign in_projects = false -%}
+{%- if page.collection == "projects" or page.url == "/projects/" -%}{%- assign in_projects = true -%}{%- endif -%}
+{%- assign in_blog = false -%}
+{%- if page.collection == "blogs" or page.url == "/blog/" -%}{%- assign in_blog = true -%}{%- endif -%}
+
+{%- assign posts = site.blogs | sort: "date" | reverse -%}
+{%- assign projects = site.projects | sort: "date" | reverse -%}
+
+{%- capture chevron -%}<svg class="tree__chev-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>{%- endcapture -%}
+
+<div class="tree">
+  {%- assign open = true -%}{%- if in_projects -%}{%- assign open = false -%}{%- endif %}
+  <div class="tree__sec">
+    <div class="tree__row">
+      <button class="tree__chev" type="button" data-tree-toggle aria-expanded="{{ open }}" aria-controls="{{ include.id }}-blog" aria-label="Show posts">{{ chevron }}</button>
+      <a class="tree__link{% if in_blog %} is-here{% endif %}" href="{{ '/blog/' | relative_url }}"{% if page.url == "/blog/" %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></g></svg>
+        <span class="tree__label">Blog</span>
+        <span class="tree__count">{{ posts.size }}</span>
+      </a>
+    </div>
+    <div class="tree__kids" id="{{ include.id }}-blog"{% unless open %} hidden{% endunless %}>
+      {%- assign years = posts | group_by_exp: "p", "p.date | date: '%Y'" -%}
+      {%- for year in years %}
+      <p class="tree__year">{{ year.name }}</p>
+      <ul class="tree__items">
+        {%- for p in year.items %}
+        <li><a class="tree__item" href="{{ p.url | relative_url }}"{% if p.url == page.url %} aria-current="page"{% endif %}><span class="tree__title">{{ p.title }}</span><span class="tree__date">{{ p.date | date: "%b %-d, %Y" }}</span></a></li>
+        {%- endfor %}
+      </ul>
+      {%- endfor %}
+    </div>
+  </div>
+
+  {%- if projects.size > 0 %}
+  <div class="tree__sec">
+    <div class="tree__row">
+      <button class="tree__chev" type="button" data-tree-toggle aria-expanded="{{ in_projects }}" aria-controls="{{ include.id }}-projects" aria-label="Show projects">{{ chevron }}</button>
+      <a class="tree__link{% if in_projects %} is-here{% endif %}" href="{{ '/projects/' | relative_url }}"{% if page.url == "/projects/" %} aria-current="page"{% endif %}>
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+        <span class="tree__label">Projects</span>
+        <span class="tree__count">{{ projects.size }}</span>
+      </a>
+    </div>
+    <div class="tree__kids" id="{{ include.id }}-projects"{% unless in_projects %} hidden{% endunless %}>
+      <ul class="tree__items">
+        {%- for p in projects %}
+        <li><a class="tree__item" href="{{ p.url | relative_url }}"{% if p.url == page.url %} aria-current="page"{% endif %}><span class="tree__title">{{ p.title }}</span>{% if p.status %}<span class="tree__date">{% include status.html status=p.status %}</span>{% endif %}</a></li>
+        {%- endfor %}
+      </ul>
+    </div>
+  </div>
+  {%- endif %}
+</div>

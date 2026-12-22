@@ -1,11 +1,13 @@
 ---
 layout: default
 ---
-<article class="project wrap wrap--wide">
+<div class="doc">
+<nav class="doc__tree" aria-label="Site">{% include site-tree.html id="side" %}</nav>
+
+<article class="project">
   <header class="post-header">
-    <p class="meta"><a href="{{ '/projects/' | relative_url }}">Projects</a></p>
     <h1 class="post-title">{{ page.title }}</h1>
-    {% if page.summary %}<p class="post-lede">{{ page.summary }}</p>{% endif %}
+    {% if page.summary %}<p class="post-lede">{% include summary.html text=page.summary %}</p>{% endif %}
   </header>
 
   <div class="project-layout">
@@ -17,7 +19,7 @@ layout: default
       <dl>
         {% if page.status %}
           <dt>Status</dt>
-          <dd><span class="status status--{{ page.status | slugify }}">{{ page.status }}</span></dd>
+          <dd>{% include status.html status=page.status %}</dd>
         {% endif %}
         {% if page.date %}
           <dt>Started</dt>
@@ -38,3 +40,4 @@ layout: default
     </aside>
   </div>
 </article>
+</div>

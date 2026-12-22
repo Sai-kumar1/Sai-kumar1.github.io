@@ -10,16 +10,24 @@ redirect_from: /blogs/
 {%- for post in posts -%}{%- if post.tags -%}{%- assign all_tags = all_tags | concat: post.tags -%}{%- endif -%}{%- endfor -%}
 {%- assign all_tags = all_tags | uniq | sort -%}
 
-{% if all_tags.size > 0 %}
-<div class="tag-filter" data-tag-filter role="group" aria-label="Filter posts by tag">
-  <button type="button" class="chip" data-tag="" aria-pressed="true">All</button>
-  {% for tag in all_tags %}<button type="button" class="chip" data-tag="{{ tag | slugify }}" aria-pressed="false">{{ tag }}</button>{% endfor %}
-</div>
-{% endif %}
-
 {% if posts.size > 0 %}
-<div class="card-list" data-post-list>
-  {% for post in posts %}{% include post-card.html post=post %}{% endfor %}
+<div class="list-toolbar">
+  {% if all_tags.size > 0 %}
+  <div class="tag-filter" data-tag-filter role="group" aria-label="Filter posts by tag">
+    <button type="button" class="chip" data-tag="" aria-pressed="true">All</button>
+    {% for tag in all_tags %}<button type="button" class="chip" data-tag="{{ tag | slugify }}" aria-pressed="false">{{ tag }}</button>{% endfor %}
+  </div>
+  {% endif %}
+  {% if posts.size > 1 %}{% include view-switch.html views="timeline,list" %}{% endif %}
+</div>
+
+<div data-post-list>
+  <div class="view view--list">
+    <div class="card-list">
+      {% for post in posts %}{% include post-card.html post=post %}{% endfor %}
+    </div>
+  </div>
+  <div class="view view--timeline">{% include timeline.html items=posts %}</div>
 </div>
 <p class="empty" data-filter-empty hidden>No posts with that tag yet.</p>
 {% else %}

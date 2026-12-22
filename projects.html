@@ -7,9 +7,13 @@ wide: true
 ---
 {%- assign projects = site.projects | sort: "date" | reverse -%}
 {% if projects.size > 0 %}
-<div class="card-grid">
-  {% for project in projects %}{% include project-card.html project=project %}{% endfor %}
+{% if projects.size > 1 %}<div class="list-toolbar">{% include view-switch.html views="timeline,grid" %}</div>{% endif %}
+<div class="view view--grid">
+  <div class="card-grid">
+    {% for project in projects %}{% include project-card.html project=project %}{% endfor %}
+  </div>
 </div>
+<div class="view view--timeline">{% include timeline.html items=projects %}</div>
 {% else %}
 <p class="empty">Projects are on the way — check back soon.</p>
 {% endif %}

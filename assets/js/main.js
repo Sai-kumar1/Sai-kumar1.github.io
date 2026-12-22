@@ -1,5 +1,6 @@
 // Site interactions: theme toggle, TOC, heading anchors, code copy,
-// reading progress, blog tag filter. No dependencies.
+// site tree, menu drawer, reading progress, list views,
+// blog tag filter. No dependencies.
 (function () {
   "use strict";
 
@@ -76,7 +77,7 @@
       toc.hidden = false;
 
       // Collapse on small screens by default
-      if (window.matchMedia("(max-width: 1279px)").matches) {
+      if (window.matchMedia("(max-width: 1359px)").matches) {
         toc.querySelector("details").removeAttribute("open");
       }
 
@@ -139,6 +140,55 @@
     });
   }
 
+  /* ---------- Site tree: open / close a section ---------- */
+  document.querySelectorAll("[data-tree-toggle]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var kids = document.getElementById(btn.getAttribute("aria-controls"));
+      if (!kids) return;
+      var open = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!open));
+      kids.hidden = open;
+    });
+  });
+
+  /* ---------- Menu drawer (phones / tablets) ---------- */
+  var drawer = document.querySelector("[data-drawer]");
+  var menuBtn = document.querySelector("[data-menu-open]");
+  if (drawer && menuBtn) {
+    var outside = [document.querySelector("[data-site-header]"), document.getElementById("main"), document.querySelector(".site-footer")];
+    var setOutsideInert = function (on) { outside.forEach(function (el) { if (el) el.inert = on; }); };
+
+    var openMenu = function () {
+      drawer.hidden = false;
+      root.classList.add("menu-open");
+      menuBtn.setAttribute("aria-expanded", "true");
+      setOutsideInert(true);
+      requestAnimationFrame(function () {
+        drawer.classList.add("is-open");
+        // Start at the current item if there is one, else the close button
+        var here = drawer.querySelector('.tree__item[aria-current="page"]');
+        if (here) here.scrollIntoView({ block: "center" });
+        (drawer.querySelector(".drawer__close") || drawer).focus();
+      });
+    };
+    var closeMenu = function () {
+      if (drawer.hidden) return;
+      drawer.classList.remove("is-open");
+      root.classList.remove("menu-open");
+      menuBtn.setAttribute("aria-expanded", "false");
+      setOutsideInert(false);
+      var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(function () { drawer.hidden = true; }, reduce ? 0 : 250);
+      menuBtn.focus();
+    };
+
+    menuBtn.addEventListener("click", openMenu);
+    drawer.querySelectorAll("[data-menu-close]").forEach(function (el) { el.addEventListener("click", closeMenu); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+    // Grown past the phone layout while open (rotation, resize): close it
+    window.matchMedia("(min-width: 1024px)").addEventListener("change", function (e) { if (e.matches) closeMenu(); });
+  }
+
   /* ---------- Reading progress ---------- */
   var bar = document.querySelector("[data-progress]");
   var article = document.querySelector("[data-post]");
@@ -183,12 +233,35 @@
     });
   }
 
+  /* ---------- View switch (list / grid / timeline) ---------- */
+  var viewSwitch = document.querySelector("[data-view-switch]");
+  if (viewSwitch) {
+    var viewBtns = viewSwitch.querySelectorAll("[data-view]");
+    var viewKey = "view:" + location.pathname;
+    var offered = [].map.call(viewBtns, function (b) { return b.getAttribute("data-view"); });
+    var setView = function (v, save) {
+      if (offered.indexOf(v) === -1) v = viewSwitch.getAttribute("data-default");
+      root.setAttribute("data-view", v);
+      viewBtns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-view") === v)); });
+      if (save) { try { localStorage.setItem(viewKey, v); } catch (e) {} }
+    };
+    setView(root.getAttribute("data-view"), false);
+    viewBtns.forEach(function (b) {
+      b.addEventListener("click", function () { setView(b.getAttribute("data-view"), true); });
+    });
+  } else {
+    // No switch on this page: ignore any remembered view.
+    root.removeAttribute("data-view");
+  }
+
   /* ---------- Blog tag filter ---------- */
   var filter = document.querySelector("[data-tag-filter]");
   var postList = document.querySelector("[data-post-list]");
   if (filter && postList) {
     var chips = filter.querySelectorAll(".chip");
-    var cards = postList.querySelectorAll(".post-card");
+    // Every view's items: list cards and timeline entries
+    var cards = postList.querySelectorAll(".post-card, .tl-item");
+    var groups = postList.querySelectorAll("[data-filter-group]");
     var empty = document.querySelector("[data-filter-empty]");
 
     var apply = function (tag) {
@@ -197,8 +270,10 @@
         var tags = (card.getAttribute("data-tags") || "").split(" ");
         var match = !tag || tags.indexOf(tag) !== -1;
         card.hidden = !match;
-        if (match) shown++;
+        if (match && card.classList.contains("post-card")) shown++;
       });
+      // Hide timeline years with nothing left in them
+      groups.forEach(function (g) { g.hidden = !g.querySelector(".tl-item:not([hidden])"); });
       chips.forEach(function (c) {
         c.setAttribute("aria-pressed", String(c.getAttribute("data-tag") === tag));
       });

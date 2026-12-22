@@ -1,11 +1,13 @@
 ---
 layout: page
 title: Page not found
+hide_title: true
 permalink: /404.html
 sitemap: false
 ---
 <div class="not-found">
-  <p class="not-found__code">404</p>
+  <p class="not-found__code" aria-hidden="true">404</p>
+  <h1 class="not-found__title">Page not found</h1>
   <p>The page you're looking for has moved or never existed.</p>
   <p class="not-found__links">
     <a class="button" href="{{ '/' | relative_url }}">Go home</a>

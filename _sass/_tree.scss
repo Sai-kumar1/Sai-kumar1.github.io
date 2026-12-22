@@ -1,0 +1,204 @@
+// Site tree (sections with their items), the post/project page shell with
+// the tree as a fixed left column, and the phone menu drawer.
+
+/* ---------- Tree ---------- */
+.tree { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-small); }
+.tree__row { display: flex; align-items: center; gap: 2px; }
+.tree__chev {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  &:hover { background: var(--surface-2); color: var(--text); }
+}
+.tree__chev-icon { transition: transform 0.15s ease; }
+.tree__chev[aria-expanded="true"] .tree__chev-icon { transform: rotate(90deg); }
+.tree__link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+  padding: 0 0.6rem 0 0.35rem;
+  border-radius: 8px;
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  text-decoration: none;
+  svg { flex: none; color: var(--text-muted); }
+  &:hover { background: var(--surface-2); color: var(--text); }
+  &.is-here { color: var(--accent); font-weight: 600; svg { color: var(--accent); } }
+}
+.tree__label { flex: 1; }
+.tree__count { color: var(--text-muted); font-family: var(--font-text); font-size: var(--fs-small); font-weight: 400; }
+.tree__kids {
+  margin: 0 0 0.5rem 17px;          // guide line under the chevron
+  padding-left: 0.75rem;
+  border-left: 1px solid var(--border);
+}
+.tree__year {
+  margin: 0.4rem 0 0.15rem 0.9rem;
+  color: var(--accent);
+  font-family: var(--font-display);
+  font-size: var(--fs-caption);
+  font-weight: 700;
+  letter-spacing: var(--ls-caps);
+}
+.tree__items { list-style: none; margin: 0; padding: 0; }
+.tree__item {
+  display: block;
+  padding: 0.5rem 0.75rem 0.5rem 0.85rem;
+  border-left: 2px solid transparent;
+  border-radius: 0 8px 8px 0;
+  color: var(--text);
+  text-decoration: none;
+  &:hover { background: var(--surface-2); color: var(--text); }
+  &[aria-current="page"] {
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+    .tree__title { font-weight: 600; }
+  }
+}
+.tree__title { display: block; font-family: var(--font-display); font-size: 0.975rem; font-weight: 400; line-height: 1.3; }
+.tree__date { display: block; margin-top: 0.15rem; color: var(--text-muted); font-size: var(--fs-caption); .status { display: inline-block; } }
+
+/* ---------- Post / project shell: tree | page ---------- */
+.doc__tree { display: none; }
+@media (min-width: $breakpoint-tree) {
+  .has-tree .site-header__inner,
+  .has-tree .site-footer__inner { max-width: 1400px; padding-inline: 1.5rem; }
+
+  .doc {
+    display: grid;
+    grid-template-columns: 250px minmax(0, 1fr);
+    gap: 2.5rem;
+    align-items: start;
+    max-width: 1400px;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+  .doc__tree {
+    display: block;
+    position: sticky;
+    top: calc(var(--header-h) + 1.5rem);
+    max-height: calc(100vh - var(--header-h) - 3rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    margin-top: -1rem;
+  }
+  // The post's sheet fills its column instead of centring on the page
+  .doc .post { padding-inline: 1.5rem; }
+  .doc .post::before { left: 0; width: 100%; transform: none; }
+}
+@media (min-width: $breakpoint-lg) {
+  // Room for "On this page" beside the sheet
+  .doc .post { padding-right: calc(260px + 1.5rem); }
+  .doc .post::before { width: auto; right: 260px; }
+  .doc .post-layout { display: block; position: relative; }
+  .doc .post-layout .prose { margin-inline: auto; }
+  .doc .post-layout .toc {
+    position: absolute;
+    top: 0;
+    right: -260px;
+    bottom: 0;
+    width: 220px;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* ---------- Header menu button + drawer (below the tree breakpoint) ---------- */
+.menu-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  &:hover { background: var(--surface-2); }
+}
+@media (max-width: $breakpoint-tree - 1px) {
+  .site-nav { display: none; }                // sections live in the drawer
+}
+@media (min-width: $breakpoint-tree) {
+  .menu-btn, .drawer { display: none !important; }
+}
+
+.drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+}
+.drawer__scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.drawer__panel {
+  position: relative;
+  width: min(86%, 340px);
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.75rem 2rem;
+  background: var(--bg);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.2);
+  transform: translateX(-100%);
+  transition: transform 0.25s cubic-bezier(0.2, 0, 0, 1);
+}
+.drawer.is-open {
+  .drawer__scrim { opacity: 1; }
+  .drawer__panel { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawer__scrim, .drawer__panel { transition: none; }
+}
+.drawer__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  margin-bottom: 0.5rem;
+  padding-left: 0.5rem;
+}
+.drawer__brand {
+  font-family: var(--font-brand);
+  font-style: italic;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+.drawer__close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  &:hover { background: var(--surface-2); }
+}
+html.menu-open { overflow: hidden; }

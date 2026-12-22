@@ -2,12 +2,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 
-<!-- Set the theme before first paint so there is no flash of the wrong theme -->
+<!-- Set the theme (and a remembered list view) before first paint so nothing flashes -->
 <script>
   (function () {
     try {
       var t = localStorage.getItem("theme");
       if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t);
+      // Remembered list view (list / grid / timeline) for this page
+      var v = localStorage.getItem("view:" + location.pathname);
+      if (v === "list" || v === "grid" || v === "timeline") document.documentElement.setAttribute("data-view", v);
     } catch (e) {}
   })();
 </script>
@@ -18,9 +21,8 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- Inter = open-source stand-in for SF Pro on non-Apple devices (Apple devices use SF via -apple-system
-     and never download it). Lora italic is only used for the wordmark. -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..700&family=Lora:ital,wght@1,700&display=swap" rel="stylesheet">
+<!-- Assistant = body text; Roboto = titles, headings and highlights; Lora italic = the wordmark only. -->
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400..700&family=Roboto:wght@400..700&family=Lora:ital,wght@1,700&display=swap" rel="stylesheet">
 
 <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 

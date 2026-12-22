@@ -1,0 +1,11 @@
+{%- comment -%}
+  One-line summary for lists and ledes. A front-matter description/summary is
+  rendered as inline Markdown (so `code` and **bold** work); without one, the
+  first paragraph is used as plain text, cut to `length` characters.
+    {% include summary.html text=post.description fallback=post.excerpt length=180 %}
+{%- endcomment -%}
+{%- if include.text and include.text != "" -%}
+  {{- include.text | markdownify | remove: "<p>" | remove: "</p>" | strip -}}
+{%- elsif include.fallback -%}
+  {{- include.fallback | strip_html | strip | truncate: include.length -}}
+{%- endif -%}

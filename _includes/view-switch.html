@@ -1,0 +1,18 @@
+{%- comment -%}
+  Segmented control that switches between views of the same list.
+    {% include view-switch.html views="list,timeline" %}
+  The first view is the default; the choice is remembered per page.
+{%- endcomment -%}
+{%- assign views = include.views | split: "," -%}
+<div class="view-switch" role="group" aria-label="View" data-view-switch data-default="{{ views.first }}">
+  {%- for v in views %}
+  <button type="button" class="view-switch__btn" data-view="{{ v }}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+    {%- case v -%}
+      {%- when "list" -%}<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M2 4h12M2 8h12M2 12h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+      {%- when "grid" -%}<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>
+      {%- when "timeline" -%}<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M4 2v12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="4" cy="4.5" r="2"/><circle cx="4" cy="11.5" r="2"/><path d="M8 4.5h6M8 11.5h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    {%- endcase -%}
+    <span>{{ v | capitalize }}</span>
+  </button>
+  {%- endfor %}
+</div>

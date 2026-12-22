@@ -77,8 +77,15 @@
 // the title use two smaller lines (fits inside the header height).
 @media (max-width: 480px) {
   .site-header__inner { gap: 0.5rem; }
-  .site-nav__link { padding: 0.4rem 0.5rem; }
+  .site-nav__link { padding: 0.4rem 0.5rem; &::after { left: 0.5rem !important; right: 0.5rem !important; } }
   .site-header .theme-toggle { margin-left: 0; }
+  .site-header__brand { font-size: 1.05rem; }
+}
+// Narrowest phones (≤360px): a little more room so the capitalised name fits
+@media (max-width: 360px) {
+  .site-header__inner { gap: 0.25rem; }
+  .site-nav__link { padding: 0.4rem 0.4rem; &::after { left: 0.4rem !important; right: 0.4rem !important; } }
+  .site-header__brand { font-size: 1rem; }
   .site-header__title {
     font-size: 0.8125rem;
     line-height: 1.25;
@@ -105,8 +112,8 @@
   font-family: var(--font-brand);
   font-style: italic;
   font-weight: 700;
-  font-size: 1.3rem;
-  letter-spacing: -0.01em;
+  font-size: 1.2rem;
+  letter-spacing: 0;
   color: var(--accent);
   text-decoration: none;
 }
@@ -124,8 +131,23 @@
   font-weight: 500;
   font-size: var(--fs-small);
   text-decoration: none;
+  position: relative;
   &:hover { color: var(--text); background: var(--surface-2); }
-  &[aria-current="page"] { color: var(--text); }
+  // Current section (Blog on any post, Projects on any project): accent underline
+  &[aria-current="page"] {
+    color: var(--text);
+    font-weight: 600;
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0.7rem;
+      right: 0.7rem;
+      bottom: 0.1rem;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent);
+    }
+  }
 }
 
 /* Footer */

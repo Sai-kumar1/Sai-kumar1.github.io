@@ -1,7 +1,11 @@
 <header class="site-header" data-site-header>
   <div class="wrap wrap--wide site-header__inner">
+    <button class="menu-btn" type="button" data-menu-open aria-controls="site-drawer" aria-expanded="false" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+
     <div class="site-header__swap">
-      <a class="site-header__brand" href="{{ '/' | relative_url }}" data-header-brand>{{ site.author.name | downcase }}</a>
+      <a class="site-header__brand" href="{{ '/' | relative_url }}" data-header-brand>{% include brand-name.html %}</a>
 
       {% if page.layout == "post" or page.layout == "project" %}
       <!-- Shown in place of the name once the page title scrolls out of view (see main.js) -->

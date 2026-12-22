@@ -90,8 +90,11 @@ Leave an optional field blank (`description:`) or delete the line. Don't use `""
 fmt.Println("hello")
 ```
 
-> A callout box for tips and warnings.
+> **Note:** A callout box for tips and warnings. A bold first word
+> (Note:, Tip:, Heads up:) is set in the highlight font.
 {: .note}
+
+Something worth calling out in a sentence: <span class="highlight">Highlighted text</span>
 
 > A plain quote (no {: .note} line).
 

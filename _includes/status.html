@@ -1,0 +1,6 @@
+{%- comment -%}
+  Project status badge, e.g. "in progress" → "In progress", in the highlight face.
+    {% include status.html status=project.status %}
+{%- endcomment -%}
+{%- assign s = include.status | strip -%}
+<span class="status status--{{ s | slugify }} highlight">{{ s | slice: 0 | upcase }}{{ s | slice: 1, 100 }}</span>

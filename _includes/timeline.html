@@ -1,0 +1,46 @@
+{%- comment -%}
+  Timeline view: date on the left, title / highlight / tags on the right,
+  grouped by year. Works for any dated collection.
+    {% include timeline.html items=posts %}
+  Uses whichever fields an item has: description or summary for the
+  highlight, tags or stack for the pills, status for the badge.
+  Options: show_kind=true labels each entry Post or Project (for mixed
+  lists); compact=true shows only the title and status.
+{%- endcomment -%}
+{%- assign years = include.items | group_by_exp: "i", "i.date | date: '%Y'" -%}
+<div class="timeline">
+  {%- for year in years %}
+  <section class="timeline__year" data-filter-group aria-labelledby="tl-{{ year.name }}">
+    <h2 class="timeline__year-label" id="tl-{{ year.name }}">{{ year.name }}</h2>
+    <ol class="timeline__list">
+      {%- for item in year.items %}
+      {%- assign pills = item.tags | default: item.stack -%}
+      <li class="tl-item"{% if item.tags %} data-tags="{% for t in item.tags %}{{ t | slugify }} {% endfor %}"{% endif %}>
+        <time class="tl-item__date" datetime="{{ item.date | date_to_xmlschema }}">{{ item.date | date: "%b %-d" }}</time>
+        <div class="tl-item__body">
+          {%- if include.show_kind %}
+          <p class="tl-item__kind">{% if item.collection == "blogs" %}Post{% else %}Project{% endif %}</p>
+          {%- endif %}
+          <h3 class="tl-item__title">
+            <a href="{{ item.url | relative_url }}">{{ item.title }}</a>
+            {%- if item.status %} {% include status.html status=item.status %}{% endif %}
+          </h3>
+          {%- unless include.compact %}
+          {%- assign written = item.description | default: item.summary -%}
+          {%- capture highlight %}{% include summary.html text=written fallback=item.excerpt length=160 %}{% endcapture -%}
+          {%- if highlight != "" %}
+          <p class="tl-item__text">{{ highlight }}</p>
+          {%- endif %}
+          {%- if pills and pills.size > 0 %}
+          <ul class="tags" aria-label="{% if item.tags %}Tags{% else %}Tech stack{% endif %}">
+            {%- for p in pills %}<li class="tag">{{ p }}</li>{% endfor -%}
+          </ul>
+          {%- endif %}
+          {%- endunless %}
+        </div>
+      </li>
+      {%- endfor %}
+    </ol>
+  </section>
+  {%- endfor %}
+</div>

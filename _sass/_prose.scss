@@ -52,6 +52,8 @@
     background: var(--accent-soft);
     font-size: 0.95em;
     letter-spacing: var(--ls-body);
+    // "Note:" / "Tip:" lead-in uses the highlight face
+    > p:first-child > strong:first-child { font-family: var(--font-highlight); font-weight: 500; letter-spacing: 0; }
   }
 
   hr { border: 0; border-top: 1px solid var(--border); margin-block: 2.5em; }
@@ -74,7 +76,7 @@
     border-radius: 5px;
     background: var(--surface-2);
     font-family: var(--font-mono);
-    font-size: 0.86em;
+    font-size: 0.8em;       // mono looks big beside Assistant
     letter-spacing: 0;
   }
 
@@ -116,4 +118,9 @@
 }
 .code-wrap { position: relative; }
 .code-wrap:hover .copy-btn { opacity: 1; }
-@media (hover: none) { .copy-btn { opacity: 1; } }
+// Touch screens: the button is always visible, so it gets its own strip at the
+// top of the block and never sits on top of the code (even when scrolled).
+@media (hover: none) {
+  .copy-btn { opacity: 1; top: 0.4rem; right: 0.4rem; }
+  .code-wrap pre { padding-top: 2.35rem; }
+}

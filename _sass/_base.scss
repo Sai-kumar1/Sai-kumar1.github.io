@@ -28,6 +28,29 @@ body {
   text-rendering: optimizeLegibility;
 }
 
+// Graph-paper texture so the page isn't a flat slab of white or near-black.
+// A fixed layer behind everything; it fades out down the screen so long
+// pages stay calm. On laptops the reading sheet sits on top and stays clean.
+body { isolation: isolate; }
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 120% 85% at 50% 0%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 120% 85% at 50% 0%, #000 30%, transparent 100%);
+}
+// Phones: text sits directly on the grid, so keep it fainter.
+@media (max-width: 1023px) {
+  body::before { opacity: 0.6; }
+}
+
 h1, h2, h3, h4 {
   font-family: var(--font-display);
   font-weight: 700;

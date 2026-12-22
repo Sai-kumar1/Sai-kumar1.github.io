@@ -1,42 +1,35 @@
 ---
 layout: default
 ---
-<div class="wrap">
-  <section class="hero">
-    <p class="hero__eyebrow">{{ page.greeting | default: "Hello" }}</p>
-    <h1 class="hero__title">{{ page.headline | default: site.title }}</h1>
-    <div class="hero__body prose">{{ content }}</div>
-    {% if page.exploring %}
-      <p class="hero__now"><span class="dot" aria-hidden="true"></span> Currently exploring: <strong>{{ page.exploring }}</strong></p>
-    {% endif %}
-  </section>
-
-  {%- assign posts = site.blogs | sort: "date" | reverse -%}
-  <section class="home-section" aria-labelledby="latest-writing">
-    <div class="section-head">
-      <h2 id="latest-writing" class="section-title">Latest writing</h2>
-      <a class="section-more" href="{{ '/blog/' | relative_url }}">All posts →</a>
-    </div>
-    {% if posts.size > 0 %}
-      <div class="card-list">
-        {% for post in posts limit: 3 %}{% include post-card.html post=post %}{% endfor %}
-      </div>
-    {% else %}
-      <p class="empty">Nothing published yet — check back soon.</p>
-    {% endif %}
-  </section>
-
-  {%- assign featured = site.projects | where: "featured", true -%}
-  {%- if featured.size == 0 -%}{%- assign featured = site.projects -%}{%- endif -%}
-  {% if featured.size > 0 %}
-    <section class="home-section" aria-labelledby="projects-heading">
-      <div class="section-head">
-        <h2 id="projects-heading" class="section-title">Projects</h2>
-        <a class="section-more" href="{{ '/projects/' | relative_url }}">All projects →</a>
-      </div>
-      <div class="card-grid">
-        {% for project in featured limit: 4 %}{% include project-card.html project=project %}{% endfor %}
-      </div>
+{%- comment -%}
+  Home: split view. Left, the greeting and intro; right, recent activity —
+  posts and projects together on one timeline, newest first.
+{%- endcomment -%}
+{%- assign activity = site.blogs | concat: site.projects | sort: "date" | reverse -%}
+{%- assign limit = page.activity_limit | default: 8 -%}
+<div class="wrap wrap--wide">
+  <div class="home">
+    <section class="home__intro">
+      <h1 class="home__title">{{ page.greeting | default: site.title }}</h1>
+      <div class="home__body prose">{{ content }}</div>
+      <p class="home__links">
+        <a href="{{ '/blog/' | relative_url }}">Read the blog →</a>
+        {% if site.projects.size > 0 %}<a href="{{ '/projects/' | relative_url }}">Projects →</a>{% endif %}
+        {% if site.social.github and site.social.github != "" %}<a href="https://github.com/{{ site.social.github }}" rel="noopener">GitHub ↗</a>{% endif %}
+      </p>
     </section>
-  {% endif %}
+
+    <section class="home__feed" aria-labelledby="recent-activity">
+      <div class="section-head">
+        <h2 id="recent-activity" class="section-title">Recent activity</h2>
+        <a class="section-more" href="{{ '/blog/' | relative_url }}">All posts →</a>
+      </div>
+      {% if activity.size > 0 %}
+        {%- assign recent = activity | slice: 0, limit -%}
+        {% include timeline.html items=recent show_kind=true compact=true %}
+      {% else %}
+        <p class="empty">Nothing published yet — check back soon.</p>
+      {% endif %}
+    </section>
+  </div>
 </div>

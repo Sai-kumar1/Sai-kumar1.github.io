@@ -2,9 +2,9 @@
 <article class="project-card">
   <div class="project-card__head">
     <h3 class="project-card__title"><a href="{{ project.url | relative_url }}">{{ project.title }}</a></h3>
-    {% if project.status %}<span class="status status--{{ project.status | slugify }}">{{ project.status }}</span>{% endif %}
+    {% if project.status %}{% include status.html status=project.status %}{% endif %}
   </div>
-  {%- assign summary = project.summary | default: project.excerpt | strip_html | strip | truncate: 160 -%}
+  {%- capture summary %}{% include summary.html text=project.summary fallback=project.excerpt length=160 %}{% endcapture -%}
   {% if summary != "" %}<p class="project-card__summary">{{ summary }}</p>{% endif %}
   {% if project.stack and project.stack.size > 0 %}
     <ul class="tags" aria-label="Tech stack">

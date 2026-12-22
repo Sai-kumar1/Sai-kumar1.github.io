@@ -3,10 +3,24 @@
 <head>
   {% include head.html %}
 </head>
-<body>
+<body{% if page.layout == "post" or page.layout == "project" %} class="has-tree"{% endif %}>
   <a class="skip-link" href="#main">Skip to content</a>
   {% if page.layout == "post" %}<div class="progress" data-progress aria-hidden="true"></div>{% endif %}
   {% include header.html %}
+
+  <!-- Phones/tablets: the site tree as a drawer, opened from the header menu button -->
+  <div class="drawer" id="site-drawer" data-drawer hidden>
+    <div class="drawer__scrim" data-menu-close></div>
+    <nav class="drawer__panel" aria-label="Site">
+      <div class="drawer__head">
+        <a class="drawer__brand" href="{{ '/' | relative_url }}">{% include brand-name.html %}</a>
+        <button class="drawer__close" type="button" data-menu-close aria-label="Close menu">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      {% include site-tree.html id="drawer" %}
+    </nav>
+  </div>
 
   <main id="main" class="site-main">
     {{ content }}

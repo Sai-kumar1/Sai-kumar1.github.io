@@ -1,0 +1,5 @@
+{%- comment -%}The site owner's name with each word capitalised: "sai kumar" → "Sai Kumar".{%- endcomment -%}
+{%- assign brand = "" -%}
+{%- assign words = site.author.name | split: " " -%}
+{%- for w in words -%}{%- assign cw = w | capitalize -%}{%- assign brand = brand | append: cw | append: " " -%}{%- endfor -%}
+{{- brand | strip -}}
